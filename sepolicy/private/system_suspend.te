@@ -1,0 +1,2 @@
+# Silence unlabeled I2C wakeup node sysfs read noise
+dontaudit system_suspend sysfs:file { open read };

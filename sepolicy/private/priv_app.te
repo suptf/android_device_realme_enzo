@@ -1,0 +1,2 @@
+# Silence ART JDWP probe against adbd_tradeinmode socket on user builds (neverallow protected)
+dontaudit priv_app adbd_tradeinmode:unix_stream_socket connectto;

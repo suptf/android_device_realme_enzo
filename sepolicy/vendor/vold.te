@@ -1,0 +1,3 @@
+# Silence vold fstrim/dir probe noise on OEM/QTI vendor partitions
+# (avoids QTI neverallow on vendor_qmcs_file_type / vendor_spunvm_file_type)
+dontaudit vold { oplus_reserve_file vendor_qmcs_file vendor_spunvm_file }:dir { read open ioctl };

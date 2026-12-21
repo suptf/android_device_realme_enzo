@@ -31,7 +31,7 @@ $(call soong_config_set_bool,OPLUS_LINEAGE_LIVEDISPLAY_HAL,ENABLE_SE,false)
 
 # Overlays
 DEVICE_PACKAGE_OVERLAYS += \
-    $(LOCAL_PATH)/overlay-custom
+    $(LOCAL_PATH)/overlay-lineage
 
 PRODUCT_PACKAGES += \
     OPlusFrameworksResTarget \
@@ -68,3 +68,16 @@ $(call inherit-product, device/oneplus/sm8650-common/common.mk)
 
 # Inherit from the proprietary files makefile.
 $(call inherit-product, vendor/realme/enzo/enzo-vendor.mk)
+
+# BEGIN ENZO_CRDROID17_PATCH
+# Display LTPO (crdroidandroid/android_hardware_oplus 17.0, waffle 67696fa)
+PRODUCT_PACKAGES += \
+    OplusLtpo
+
+# Face unlock
+TARGET_FACE_UNLOCK_SUPPORTED := true
+
+# Fingerprint UDFPS
+TARGET_HAS_UDFPS := true
+$(call soong_config_set_bool,qtidisplay,oplus_udfps,true)
+# END ENZO_CRDROID17_PATCH

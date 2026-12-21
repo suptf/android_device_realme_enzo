@@ -1,0 +1,2 @@
+# Silence getprop default_prop scan noise (neverallow forbids granting default_prop)
+dontaudit vendor_qti_init_shell default_prop:file { getattr map open read };

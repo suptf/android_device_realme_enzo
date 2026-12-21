@@ -1,0 +1,2 @@
+# Silence qseecomd probe on unlabeled /dev/0:0:0:0 (generic device:chr_file is neverallow protected)
+dontaudit tee device:chr_file { ioctl open read write };

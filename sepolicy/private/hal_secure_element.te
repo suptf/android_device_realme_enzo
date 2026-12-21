@@ -1,0 +1,2 @@
+# Silence vendor secure_element HAL read attempt on private init service status prop
+dontaudit hal_secure_element init_service_status_private_prop:file { getattr map open read };

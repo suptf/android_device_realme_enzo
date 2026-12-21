@@ -1,0 +1,2 @@
+# Silence benign property probe on platform-private zygote_config_prop (neverallow protected)
+dontaudit mediacodec zygote_config_prop:file { getattr map open read };

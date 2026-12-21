@@ -1,0 +1,2 @@
+# Silence optional QSPM HAL lookup noise from versioned priv_app_36 / permissioncontroller_app
+dontaudit appdomain vendor_hal_qspmhal_service:service_manager find;

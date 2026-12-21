@@ -1,0 +1,2 @@
+# Allow gpuservice to stat GPU work BPF map
+allow gpuservice fs_bpf:file getattr;

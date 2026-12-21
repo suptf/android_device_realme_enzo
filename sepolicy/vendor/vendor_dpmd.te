@@ -1,0 +1,2 @@
+# Silence optional diaghal lookup on default_android_service (neverallow protected)
+dontaudit vendor_dpmd default_android_service:service_manager find;

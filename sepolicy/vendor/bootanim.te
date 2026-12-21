@@ -1,0 +1,2 @@
+# Allow BootAnimation binder call to QTI QSPM HAL
+binder_call(bootanim, vendor_hal_qspmhal_default)

@@ -1,0 +1,4 @@
+# Allow modprobe priority tuning during parallel module loading
+allow vendor_modprobe self:capability sys_nice;
+allow vendor_modprobe kernel:process setsched;
+dontaudit vendor_modprobe rootfs:dir { open read };

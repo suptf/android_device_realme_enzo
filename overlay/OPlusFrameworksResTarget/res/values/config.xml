@@ -16,9 +16,9 @@
 
     <!-- Indicate available ColorDisplayManager.COLOR_MODE_xxx. -->
     <integer-array name="config_availableColorModes">
-        <item>303</item>
-        <item>301</item>
-        <item>307</item>
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
     </integer-array>
 
     <!-- Minimum screen brightness setting allowed by power manager.
@@ -318,4 +318,7 @@
          booted.  -->
     <integer name="config_stableDeviceDisplayWidth">1264</integer>
     <integer name="config_stableDeviceDisplayHeight">2780</integer>
+    <!-- Default peak refresh rate for enzo 144Hz BOE LTPO panel -->
+    <integer name="config_defaultRefreshRate">0</integer>
+    <integer name="config_defaultPeakRefreshRate">144</integer>
 </resources>

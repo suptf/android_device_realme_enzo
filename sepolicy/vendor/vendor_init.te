@@ -1,0 +1,6 @@
+# Allow vendor_init to stat /dev/cpuctl/tasks
+allow vendor_init cgroup:file getattr;
+
+# Silence non-essential tracefs debug enable & oplusreserve update_engine_log restorecon noise
+dontaudit vendor_init debugfs_tracing_debug:file write;
+dontaudit vendor_init update_engine_log_data_file:{ dir file } { getattr relabelfrom };

@@ -1,0 +1,2 @@
+# Silence zygote /dev/__properties__/ enumeration noise (neverallow forbids broad prop read)
+dontaudit zygote property_type:file { open getattr map read };

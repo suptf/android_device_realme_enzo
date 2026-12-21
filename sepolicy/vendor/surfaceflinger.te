@@ -1,0 +1,2 @@
+# Allow SurfaceFlinger binder call to QTI QSPM HAL
+binder_call(surfaceflinger, vendor_hal_qspmhal_default)

@@ -1,0 +1,3 @@
+# Allow NXP StrongBox KeyMint HAL to acquire wakelocks via system_suspend
+# (matches Qualcomm sm8750 hal_keymint_strongbox.te)
+wakelock_use(vendor_hal_keymint_strongbox)

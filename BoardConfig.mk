@@ -31,3 +31,10 @@ TARGET_RECOVERY_UI_MARGIN_HEIGHT := 103
 
 # Include the proprietary files BoardConfig.
 include vendor/realme/enzo/BoardConfigVendor.mk
+
+# BEGIN ENZO_SEPOLICY_WAVE2
+BOARD_VENDOR_SEPOLICY_DIRS += device/realme/enzo/sepolicy/vendor
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/realme/enzo/sepolicy/private
+# END ENZO_SEPOLICY_WAVE2
+
+

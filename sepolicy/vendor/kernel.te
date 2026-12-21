@@ -1,0 +1,3 @@
+# Silence kernel kworker vendor mount search (neverallow protected); allow krfcommd net_bind_service
+dontaudit kernel mnt_vendor_file:dir search;
+allow kernel self:capability net_bind_service;

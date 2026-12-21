@@ -12,9 +12,9 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 $(call inherit-product, device/realme/enzo/device.mk)
 
 # Inherit some common PixelOS stuff.
-$(call inherit-product, vendor/custom/config/common_full_phone.mk)
+$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
-PRODUCT_NAME := custom_enzo
+PRODUCT_NAME := lineage_enzo
 PRODUCT_DEVICE := enzo
 PRODUCT_MANUFACTURER := realme
 PRODUCT_BRAND := realme
@@ -29,3 +29,10 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
     DeviceProduct=RMX3888 \
     SystemDevice=RE5C37 \
     SystemName=RMX3888
+
+TARGET_BOOT_ANIMATION_RES := 1080
+IS_PHONE := true
+
+# BEGIN ENZO_GMS_CONFIG
+WITH_GMS := false
+# END ENZO_GMS_CONFIG

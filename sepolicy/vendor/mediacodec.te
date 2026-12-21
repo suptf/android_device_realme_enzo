@@ -1,0 +1,5 @@
+# Allow QTI CVP/video encoder (vEQcvpF) to read SoC subset_parts sysfs during 4K60 recording
+allow mediacodec vendor_sys_nonsp_comp:file r_file_perms;
+
+# Silence benign property probe on default_prop (neverallow forbids granting default_prop)
+dontaudit mediacodec default_prop:file { getattr map open read };
