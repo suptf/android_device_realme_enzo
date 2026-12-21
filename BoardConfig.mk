@@ -37,4 +37,5 @@ BOARD_VENDOR_SEPOLICY_DIRS += device/realme/enzo/sepolicy/vendor
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/realme/enzo/sepolicy/private
 # END ENZO_SEPOLICY_WAVE2
 
-
+# Optional local RMX3888_17.0.0.120(CN01) firmware bundling (gated by ENZO_WITH_FW_17=true)
+-include vendor/realme/enzo-fw-17/BoardConfigFw17.mk
