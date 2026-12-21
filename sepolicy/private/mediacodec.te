@@ -1,2 +1,4 @@
-# Silence benign property probe on platform-private zygote_config_prop (neverallow protected)
-dontaudit mediacodec zygote_config_prop:file { getattr map open read };
+# Intentionally empty placeholder (kept to preserve 24-file sepolicy glob / Soong hot cache).
+# mediacodec is a vendor-only domain (not visible in system_ext private sepolicy), while
+# zygote_config_prop is platform-private (not visible in vendor sepolicy), so a cross-domain
+# dontaudit rule cannot be placed in either partition; the probe is benign and safely ignored.
