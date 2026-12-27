@@ -2,11 +2,37 @@
 bluetooth.device.default_name=Realme GT5 Pro
 
 # Graphics
+debug.renderengine.backend=skiavkthreaded
 debug.sf.auto_latch_unsignaled=1
+debug.sf.use_phase_offsets_as_durations=1
+debug.sf.enable_advanced_sf_phase_offset=1
+debug.sf.early.app.duration=13666666
+debug.sf.earlyGl.app.duration=13666666
+debug.sf.late.app.duration=13666666
+debug.sf.early.sf.duration=10500000
+debug.sf.earlyGl.sf.duration=10500000
+debug.sf.late.sf.duration=10500000
+debug.sf.enable_gl_backpressure=0
+debug.sf.predict_hwc_composition_strategy=0
+debug.sf.disable_client_composition_cache=0
 ro.surface_flinger.set_display_power_timer_ms=1000
-ro.surface_flinger.set_idle_timer_ms=80
-ro.surface_flinger.set_touch_timer_ms=200
+ro.surface_flinger.set_idle_timer_ms=250
+ro.surface_flinger.set_touch_timer_ms=300
 ro.surface_flinger.game_default_frame_rate_override=144
+ro.surface_flinger.use_content_detection_for_refresh_rate=true
+ro.surface_flinger.refresh_rate_overlay_node=/sys/kernel/oplus_display/test_te
+ro.surface_flinger.supports_background_blur=1
+ro.surface_flinger.uclamp.min=200
+debug.hwui.renderer=skiavk
 
 # USB
 vendor.usb.product_string=Realme GT5 Pro
+
+# SSR
+persist.vendor.ssr.restart_level=related
+
+# Sensors
+vendor.sensors.als_correction.grabrect=594 36 670 115
+
+# Fingerprint
+persist.vendor.qfp=true

@@ -318,7 +318,22 @@
          booted.  -->
     <integer name="config_stableDeviceDisplayWidth">1264</integer>
     <integer name="config_stableDeviceDisplayHeight">2780</integer>
-    <!-- Default peak refresh rate for enzo 144Hz BOE LTPO panel -->
+    <!-- Default peak refresh rate for enzo 144Hz BOE LTPO panel (defaultRefreshRate must be 0 when peak is set) -->
     <integer name="config_defaultRefreshRate">0</integer>
     <integer name="config_defaultPeakRefreshRate">144</integer>
+    <!-- Raise default vibration intensity from MEDIUM(2) to HIGH(3) -->
+    <integer name="config_defaultAlarmVibrationIntensity">3</integer>
+    <integer name="config_defaultHapticFeedbackIntensity">3</integer>
+    <integer name="config_defaultKeyboardVibrationIntensity">3</integer>
+    <integer name="config_defaultMediaVibrationIntensity">3</integer>
+    <integer name="config_defaultNotificationVibrationIntensity">3</integer>
+    <integer name="config_defaultRingVibrationIntensity">3</integer>
+    <bool name="config_skipScreenOnBrightnessRamp">true</bool>
+    <!-- Wave 15: Disable display white-balance (no com.google.sensor.color on enzo) -->
+    <bool name="config_displayWhiteBalanceEnabled">false</bool>
+
+    <!-- Night Display color temperature range calibrated for enzo BOE OLED (avoid AOSP 4082K overly-amber minimum) -->
+    <integer name="config_nightDisplayColorTemperatureMin">2500</integer>
+    <integer name="config_nightDisplayColorTemperatureDefault">4000</integer>
+    <integer name="config_nightDisplayColorTemperatureMax">6500</integer>
 </resources>
