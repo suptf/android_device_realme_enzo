@@ -131,6 +131,9 @@ if [[ "${MODE}" != "revert" ]]; then
     else
       rm -rf "${ROM_ROOT}/hardware/oplus/ltpo"
       cp -a "${SCRIPT_DIR}/overlays/hardware/oplus/ltpo" "${ROM_ROOT}/hardware/oplus/ltpo"
+      if [[ -f "${ROM_ROOT}/hardware/oplus/ltpo/Android.bp.overlay" ]]; then
+        mv -f "${ROM_ROOT}/hardware/oplus/ltpo/Android.bp.overlay" "${ROM_ROOT}/hardware/oplus/ltpo/Android.bp"
+      fi
       echo "[COPIED] hardware/oplus/ltpo/ (includes BrightnessLtpoGuard + privapp-permissions-oplus-ltpo.xml)"
     fi
   fi
