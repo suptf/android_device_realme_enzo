@@ -1,0 +1,9 @@
+<compatibility-matrix version="4.0" type="framework">
+    <hal format="aidl" optional="true">
+        <name>vendor.oplus.hardware.display.MixLut3D</name>
+        <interface>
+            <name>IMixLut3D</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+</compatibility-matrix>

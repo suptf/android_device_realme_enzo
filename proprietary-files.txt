@@ -122,9 +122,6 @@ odm/etc/camera/aigc/aigc_models/blurDet_sm8650.bin
 odm/etc/camera/aigc/aigc_models/faceSR_front_qcom.bin
 odm/etc/camera/aigc/aigc_models/faceSR_rearmain_qcom.bin
 odm/etc/camera/aigc/aigc_models/faceSeg_sm8650.bin
-odm/etc/camera/aigc/aigc_models/gfpgan1024.bin
-odm/etc/camera/aigc/aigc_models/gfpgan1024_sm8650.bin
-odm/etc/camera/aigc/aigc_models/gfpgan512.bin
 odm/etc/camera/aigc/aigc_models/noise200.bin
 odm/etc/camera/aigc/aigc_models/noise300.bin
 odm/etc/camera/aigc/libs/libODNN.so
@@ -922,7 +919,6 @@ odm/etc/camera/oplus_eis_camera.vcfg
 odm/etc/camera/qnn_binary_9052758122668408981.bin
 odm/etc/camera/self_ois.ocfg
 odm/etc/camera/selfbokehParam.json
-odm/etc/camera/selfbokehmodel.bin
 odm/etc/camera/settings_fdc.txt
 odm/etc/camera/settings_fdc_lite.txt
 odm/etc/camera/tele_inv_mapxy_33x25.bin

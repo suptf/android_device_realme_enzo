@@ -1,0 +1,24 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_binary {
+    name: "vendor.oplus.hardware.stability.oplus_project-V1-service",
+    relative_install_path: "hw",
+    device_specific: true,
+    init_rc: ["vendor.oplus.hardware.stability.oplus_project-V1-service.rc"],
+    vintf_fragments: ["vendor.oplus.hardware.stability.oplus_project-V1-service.xml"],
+    srcs: [
+        "main.cpp",
+    ],
+    shared_libs: [
+        "libbase",
+        "libbinder_ndk",
+        "liblog",
+        "vendor.oplus.hardware.stability.oplus_project-V1-ndk",
+    ],
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+}

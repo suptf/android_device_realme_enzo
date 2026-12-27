@@ -1,0 +1,4 @@
+service vendor.oplus.hardware.stability.oplus_project /odm/bin/hw/vendor.oplus.hardware.stability.oplus_project-V1-service
+    class hal
+    user system
+    group system

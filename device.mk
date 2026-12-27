@@ -27,11 +27,11 @@ PRODUCT_PACKAGES += \
     android.hardware.weaver-service.nxp
 
 # LiveDisplay
-$(call soong_config_set_bool,OPLUS_LINEAGE_LIVEDISPLAY_HAL,ENABLE_SE,false)
 
 # Overlays
 DEVICE_PACKAGE_OVERLAYS += \
-    $(LOCAL_PATH)/overlay-lineage
+    $(LOCAL_PATH)/overlay-lineage \
+    $(LOCAL_PATH)/overlay-yaap
 
 PRODUCT_PACKAGES += \
     OPlusFrameworksResTarget \
@@ -40,22 +40,17 @@ PRODUCT_PACKAGES += \
     OPlusSystemUIResTarget \
     OPlusWifiResTarget
 
-# PowerShare
-PRODUCT_PACKAGES += \
-    vendor.lineage.powershare-service.oplus
-
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH)
 
 # Touch features
-$(call soong_config_set_bool,OPLUS_LINEAGE_TOUCH_HAL,ENABLE_GM,true)
 
 # Vibrator
 PRODUCT_PACKAGES += \
     vendor.qti.hardware.vibrator.service
 
-$(call soong_config_set_bool,qti_vibrator,use_effect_stream,true)
+$(call soong_config_set,qti_vibrator,use_effect_stream,true)
 $(call soong_config_set,qti_vibrator,effect_lib,libqtivibratoreffect.oplus.enzo)
 
 # WiFi firmware symlinks
@@ -66,18 +61,41 @@ PRODUCT_PACKAGES += \
 # Inherit from the common OEM chipset makefile.
 $(call inherit-product, device/oneplus/sm8650-common/common.mk)
 
+# Drop common OnePlus 12 fingerprint TA blobs so enzo's stock uff_spi/uff_jv win PRODUCT_COPY_FILES
+PRODUCT_COPY_FILES := $(filter-out \
+    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_%, \
+    $(PRODUCT_COPY_FILES))
+
 # Inherit from the proprietary files makefile.
 $(call inherit-product, vendor/realme/enzo/enzo-vendor.mk)
 
-# BEGIN ENZO_CRDROID17_PATCH
-# Display LTPO (crdroidandroid/android_hardware_oplus 17.0, waffle 67696fa)
+# BEGIN ENZO_YAAP16_DEVICE_PATCH
+# Camera / Binder VM size (YAAP SM8650)
+$(call soong_config_set,libbinder,binder_vm_size_4mb,true)
+
+# Display ARR (YAAP 16 native Oplus LTPO rates) + OplusLtpo hardware ADFR
+$(call soong_config_set_bool,qtidisplay,bitclk_rate_permissive,true)
+$(call soong_config_set,surfaceflinger,arr_use_oplus_ltpo_rates,true)
+$(call soong_config_set,surfaceflinger,frame_rate_category_high,120)
+$(call soong_config_set,surfaceflinger,frame_rate_category_min,60)
 PRODUCT_PACKAGES += \
     OplusLtpo
 
-# Face unlock
-TARGET_FACE_UNLOCK_SUPPORTED := true
-
 # Fingerprint UDFPS
-TARGET_HAS_UDFPS := true
 $(call soong_config_set_bool,qtidisplay,oplus_udfps,true)
-# END ENZO_CRDROID17_PATCH
+
+# Sensors Wrapper (YAAP hardware/oplus/sensors/wrapper)
+$(call soong_config_set,oplus_sensors,wrapped_lib_name,sensors.qsh.so)
+PRODUCT_PACKAGES += \
+    vendor.lineage.oplus_als.service \
+    sensors.wrapper
+
+# Minimal IOplusProject AIDL service (unblocks BT HAL InitTimeOut)
+PRODUCT_PACKAGES += \
+    vendor.oplus.hardware.stability.oplus_project-V1-service
+# END ENZO_YAAP16_DEVICE_PATCH
+
+# BEGIN ENZO_YAAP16_SENSORS_HALS_CONF
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/sensors/hals.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/hals.conf
+# END ENZO_YAAP16_SENSORS_HALS_CONF
