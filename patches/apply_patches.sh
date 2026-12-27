@@ -42,6 +42,7 @@ PATCH_MAP=(
   "kernel/oneplus/sm8650|kernel_oneplus_sm8650.patch|0"
   "kernel/oneplus/sm8650-devicetrees|kernel_oneplus_sm8650-devicetrees.patch|0"
   "kernel/oneplus/sm8650-modules|kernel_oneplus_sm8650-modules.patch|0"
+  "system/core|system_core.patch|1"
 )
 
 APPLIED=0

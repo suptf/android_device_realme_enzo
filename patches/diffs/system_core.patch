@@ -1,0 +1,36 @@
+diff --git a/init/property_service.cpp b/init/property_service.cpp
+index a05fd11..1bdb8d6 100644
+--- a/init/property_service.cpp
++++ b/init/property_service.cpp
+@@ -1376,6 +1376,8 @@ static void ProcessBootconfig() {
+     });
+ }
+ 
++#if 0
++// Disabled to keep unlocked-bootloader props consistent with hardware TEE RootOfTrust
+ static void SetSafetyNetProps() {
+     std::string error;
+     std::string build_type = android::base::GetProperty("ro.build.type", "");
+@@ -1401,6 +1403,7 @@ static void SetSafetyNetProps() {
+         weaken_prop_security = false;
+     }
+ }
++#endif
+ 
+ void PropertyInit() {
+     selinux_callback cb;
+@@ -1431,12 +1434,14 @@ void PropertyInit() {
+     PropertyLoadBootDefaults();
+     PropertyLoadDerivedDefaults();
+ 
++#if 0
+     // Report a valid verified boot chain to make Google SafetyNet integrity
+     // checks pass. This will disable the read only props protection while
+     // being set
+     if (!IsRecoveryMode()) {
+       SetSafetyNetProps();
+     }
++#endif
+ }
+ 
+ static void HandleInitSocket() {

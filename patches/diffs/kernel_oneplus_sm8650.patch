@@ -1,3 +1,14 @@
+diff --git a/arch/arm64/configs/vendor/oplus/pineapple_GKI.config b/arch/arm64/configs/vendor/oplus/pineapple_GKI.config
+index 67a45bb0a..8d3fff074 100644
+--- a/arch/arm64/configs/vendor/oplus/pineapple_GKI.config
++++ b/arch/arm64/configs/vendor/oplus/pineapple_GKI.config
+@@ -110,3 +110,6 @@ CONFIG_UFSHID_POC=y
+ CONFIG_UFSTW=y
+ CONFIG_UFSTW_BOOT_ENABLED=y
+ CONFIG_UFSTW_IGNORE_GUARANTEE_BIT=y
++
++# Standard GKI KMI version string for android14-6.1 (KMI_GENERATION=11)
++CONFIG_LOCALVERSION="-android14-11"
 diff --git a/scripts/sign-file.c b/scripts/sign-file.c
 index 740e82563..44cb58b1f 100644
 --- a/scripts/sign-file.c
