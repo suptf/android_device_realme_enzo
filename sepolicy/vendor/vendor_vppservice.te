@@ -1,0 +1,2 @@
+# Complete read permissions (upstream hardware/oplus only allowed `:file read`)
+get_prop(vendor_vppservice, vendor_display_prop)

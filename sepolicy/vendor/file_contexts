@@ -1,0 +1,6 @@
+/vendor/bin/hw/android\.hardware\.security\.keymint3-service\.strongbox\.nxp    u:object_r:vendor_hal_keymint_strongbox_exec:s0
+/(vendor|system/vendor)/bin/hw/android\.hardware\.weaver-service\.nxp           u:object_r:vendor_hal_weaver_default_exec:s0
+
+# Gauged daemon and device node
+/(odm|vendor/odm)/bin/hw/gauged                                                 u:object_r:vendor_gauged_exec:s0
+/dev/sec_dev                                                                    u:object_r:vendor_sec_dev:s0

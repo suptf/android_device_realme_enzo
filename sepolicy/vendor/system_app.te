@@ -1,0 +1,2 @@
+# Silence Settings property enumeration noise on vendor_default_prop
+dontaudit system_app vendor_default_prop:file { getattr map open };

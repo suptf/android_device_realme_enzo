@@ -1,0 +1,2 @@
+# Camera AON (Oplus AIDL wrapper)
+vendor.oplus.hardware.camera.aon.IAONService/default                            u:object_r:hal_oplus_camera_aon_service:s0

@@ -1,0 +1,3 @@
+# Wave 9C-Prep: Allow Power HAL to interact with Thermal HAL (binder + service_manager find) and Stats service
+hal_client_domain(hal_power_default, hal_thermal)
+allow hal_power_default fwk_stats_service:service_manager find;

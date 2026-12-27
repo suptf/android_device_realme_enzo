@@ -1,0 +1,2 @@
+# Silence ART FinalizerDaemon USAP socket getopt noise across all app domains (covers 7 domains / 29 events)
+dontaudit appdomain zygote:unix_stream_socket getopt;

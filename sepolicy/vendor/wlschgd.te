@@ -1,0 +1,2 @@
+# Allow wlschgd to write diagnostic logs to /dev/kmsg
+allow wlschgd kmsg_device:chr_file { getattr open write };

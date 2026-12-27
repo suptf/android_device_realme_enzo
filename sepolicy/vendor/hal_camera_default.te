@@ -1,2 +1,6 @@
 # Silence __system_property_foreach enumeration noise on /dev/__properties__/
 dontaudit hal_camera_default property_type:file { open getattr map read };
+
+# Register Oplus Camera AON AIDL service and allow ipc_lock
+add_service(hal_camera_default, hal_oplus_camera_aon_service)
+allow hal_camera_default self:capability ipc_lock;

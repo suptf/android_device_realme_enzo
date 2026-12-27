@@ -1,2 +1,5 @@
 # Silence getprop default_prop scan noise (neverallow forbids granting default_prop)
 dontaudit vendor_qti_init_shell default_prop:file { getattr map open read };
+
+# Allow init.qcom.post_boot.sh / init.kernel.post_boot.sh to tune /proc/sys/vm/page-cluster
+allow vendor_qti_init_shell proc_page_cluster:file { open write };

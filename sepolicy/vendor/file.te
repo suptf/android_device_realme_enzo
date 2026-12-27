@@ -1,2 +1,5 @@
 # Allow vendor_proc_display (tp_fw_update) association with procfs
 allow vendor_proc_display proc:filesystem associate;
+
+# OPlus display hardware TE refresh rate sysfs node
+type vendor_sysfs_oplus_display_te, fs_type, sysfs_type;

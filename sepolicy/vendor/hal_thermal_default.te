@@ -1,0 +1,2 @@
+# Wave 9C-Prep: Allow Thermal HAL to call Power HAL
+binder_call(hal_thermal_default, hal_power_default)

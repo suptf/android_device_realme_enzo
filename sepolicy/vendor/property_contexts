@@ -1,0 +1,5 @@
+# Relabel RIL runtime properties out of vendor_default_prop (neverallow forbids rild setting vendor_default_prop)
+vendor.asus.operator.iso-country                                                u:object_r:vendor_radio_prop:s0
+vendor.gps.version.driver                                                       u:object_r:vendor_radio_prop:s0
+vendor.tel.sw.hash1                                                             u:object_r:vendor_radio_prop:s0
+vendor.tel.sw.hash2                                                             u:object_r:vendor_radio_prop:s0

@@ -1,0 +1,2 @@
+# Lineage Touch HIDL high touch polling rate (missing from common dynamic hwservice_contexts)
+vendor.lineage.touch::IHighTouchPollingRate                                     u:object_r:hal_lineage_touch_hwservice:s0

@@ -1,0 +1,2 @@
+# Silence tracefs mounton noise on /sys/kernel/tracing during early init
+dontaudit init debugfs_tracing_debug:dir mounton;

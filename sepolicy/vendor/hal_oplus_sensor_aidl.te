@@ -1,0 +1,4 @@
+# Spectrum / ALS calibration under /mnt/vendor/persist/camera
+allow hal_oplus_sensor_aidl vendor_persist_camera_file:dir { search write add_name };
+allow hal_oplus_sensor_aidl vendor_persist_camera_file:file { create open getattr write };
+get_prop(hal_oplus_sensor_aidl, vendor_sensors_prop)

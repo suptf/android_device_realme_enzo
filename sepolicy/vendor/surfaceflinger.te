@@ -1,2 +1,6 @@
 # Allow SurfaceFlinger binder call to QTI QSPM HAL
 binder_call(surfaceflinger, vendor_hal_qspmhal_default)
+
+# Allow SurfaceFlinger RefreshRateOverlayNode to toggle/read hardware test_te sysfs node
+allow surfaceflinger vendor_sysfs_graphics:dir search;
+allow surfaceflinger vendor_sysfs_oplus_display_te:file rw_file_perms;

@@ -1,0 +1,4 @@
+# Wave 9C-Prep: Allow Weaver AIDL HAL to communicate with AIDL SystemSuspend
+binder_call(vendor_hal_weaver_default, system_suspend_server)
+binder_call(system_suspend_server, vendor_hal_weaver_default)
+allow vendor_hal_weaver_default hal_system_suspend_service:service_manager find;

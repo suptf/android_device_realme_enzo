@@ -1,0 +1,2 @@
+# Silence audio HAL debugfs dir scan (neverallow forbids granting debugfs read to HALs)
+dontaudit hal_audio_default debugfs:dir { open read };

@@ -1,0 +1,2 @@
+# Camera AON (Oplus AIDL wrapper)
+type hal_oplus_camera_aon_service, hal_service_type, service_manager_type;

@@ -1,0 +1,5 @@
+# Silence legacy hardcoded debug property inside libqcrilNr.so (neverallow forbids rild -> log_prop)
+dontaudit rild log_prop:property_service set;
+
+# Relabeled vendor.tel.sw.hash1 and vendor.tel.sw.hash2 in property_contexts
+set_prop(rild, vendor_radio_prop)
