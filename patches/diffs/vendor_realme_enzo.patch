@@ -1,0 +1,254 @@
+diff --git a/Android.bp b/Android.bp
+index 39dca28..1809d05 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -11767,47 +11767,7 @@ cc_prebuilt_library_shared {
+     device_specific: true,
+ }
+ 
+-cc_prebuilt_library_shared {
+-    name: "libQnnHtpV75Skel.signed.aiframe",
+-    stem: "libQnnHtpV75Skel",
+-    owner: "realme",
+-    strip: {
+-        none: true,
+-    },
+-    target: {
+-        android_arm64: {
+-            srcs: [
+-                "proprietary/odm/lib64/aiframe/cdsp/signed/libQnnHtpV75Skel.so",
+-            ],
+-        },
+-    },
+-    compile_multilib: "64",
+-    check_elf_files: false,
+-    relative_install_path: "aiframe/cdsp/signed",
+-    prefer: true,
+-    device_specific: true,
+-}
+ 
+-cc_prebuilt_library_shared {
+-    name: "libQnnHtpV75Skel.unsigned.aiframe",
+-    stem: "libQnnHtpV75Skel",
+-    owner: "realme",
+-    strip: {
+-        none: true,
+-    },
+-    target: {
+-        android_arm64: {
+-            srcs: [
+-                "proprietary/odm/lib64/aiframe/cdsp/unsigned/libQnnHtpV75Skel.so",
+-            ],
+-        },
+-    },
+-    compile_multilib: "64",
+-    check_elf_files: false,
+-    relative_install_path: "aiframe/cdsp/unsigned",
+-    prefer: true,
+-    device_specific: true,
+-}
+ 
+ cc_prebuilt_library_shared {
+     name: "libQnnHtp.aiframe",
+@@ -13780,7 +13740,6 @@ cc_prebuilt_library_shared {
+                 "libbinder_ndk",
+                 "libhidlbase",
+                 "libqservice",
+-                "vendor.oplus.hardware.display.MixLut3D-V1-ndk",
+                 "android.hardware.sensors@1.0",
+                 "libsensorndkbridge",
+                 "android.frameworks.sensorservice@1.0",
+@@ -13792,6 +13751,7 @@ cc_prebuilt_library_shared {
+         },
+     },
+     compile_multilib: "64",
++    check_elf_files: false,
+     prefer: true,
+     device_specific: true,
+ }
+@@ -16550,7 +16510,6 @@ cc_prebuilt_library_shared {
+                 "libqservice",
+                 "libtinyxml2-v34",
+                 "libbinder_ndk",
+-                "vendor.oplus.hardware.displaycolorfeature-V1-ndk",
+                 "libdisplayfossfeature_nature",
+                 "libc++",
+                 "libc",
+@@ -16560,10 +16519,62 @@ cc_prebuilt_library_shared {
+         },
+     },
+     compile_multilib: "64",
++    check_elf_files: false,
++    prefer: true,
++    device_specific: true,
++}
++
++cc_prebuilt_library_shared {
++    name: "vendor.oplus.hardware.displaycolorfeature-V1-ndk",
++    owner: "realme",
++    strip: {
++        none: true,
++    },
++    target: {
++        android_arm64: {
++            srcs: [
++                "proprietary/odm/lib64/vendor.oplus.hardware.displaycolorfeature-V1-ndk.so",
++            ],
++            shared_libs: [
++                "libbinder_ndk",
++                "libc++",
++                "libc",
++                "libm",
++                "libdl",
++            ],
++        },
++    },
++    compile_multilib: "64",
+     prefer: true,
+     device_specific: true,
+ }
+ 
++cc_prebuilt_library_shared {
++    name: "vendor.oplus.hardware.displaycolorfeature-V1-ndk_vendor",
++    stem: "vendor.oplus.hardware.displaycolorfeature-V1-ndk",
++    owner: "realme",
++    strip: {
++        none: true,
++    },
++    target: {
++        android_arm64: {
++            srcs: [
++                "proprietary/vendor/lib64/vendor.oplus.hardware.displaycolorfeature-V1-ndk.so",
++            ],
++            shared_libs: [
++                "libbinder_ndk",
++                "libc++",
++                "libc",
++                "libm",
++                "libdl",
++            ],
++        },
++    },
++    compile_multilib: "64",
++    prefer: true,
++    soc_specific: true,
++}
++
+ cc_prebuilt_library_shared {
+     name: "libdisplayfossfeature_nature",
+     owner: "realme",
+diff --git a/Android.mk b/Android.mk
+index 7f3abe5..718887e 100644
+--- a/Android.mk
++++ b/Android.mk
+@@ -1,35 +1,36 @@
+ #
+-# Automatically generated file. DO NOT MODIFY
++# Android 16 (501) bundled firmware from /home/suxing/agy-app/enzo/images/
++# 25 safe A/B OTA firmware partitions (strictly excludes persist/ocdt/modemst/fsg/fsc)
+ #
+ 
+ LOCAL_PATH := $(call my-dir)
+ 
+ ifeq ($(TARGET_DEVICE),enzo)
+ 
+-$(call add-radio-file-sha1-checked,radio/abl.img,3f04abaf004e3cb378bf922cb5a8506fd76d0515)
+-$(call add-radio-file-sha1-checked,radio/aop.img,330b7b6eda8abf3dc1329d1dc52c4d0f37fb4a54)
+-$(call add-radio-file-sha1-checked,radio/aop_config.img,1d0cdfd99dbd3c649afc0fc0ae418d3cfa90b2c4)
+-$(call add-radio-file-sha1-checked,radio/bluetooth.img,3baaf799ff8a146190430c589336921c8fb39400)
+-$(call add-radio-file-sha1-checked,radio/cpucp.img,b75740e1374a64ec47ef9189de38fe8178de8468)
+-$(call add-radio-file-sha1-checked,radio/cpucp_dtb.img,3ccb706a2b65b4935681e4799fec54e315ad25da)
+-$(call add-radio-file-sha1-checked,radio/devcfg.img,588b7dc2bebcf74e047e8be55624c5d1a0678c10)
++$(call add-radio-file-sha1-checked,radio/abl.img,756e3d15cffb2e56ccd1c42b74873ec5d2ae66a0)
++$(call add-radio-file-sha1-checked,radio/aop.img,a16038c75dda0f14d46d078977a8efbe5ee43d66)
++$(call add-radio-file-sha1-checked,radio/aop_config.img,01377b2f468672e8e67fcb649d5d192fe1d74831)
++$(call add-radio-file-sha1-checked,radio/bluetooth.img,b2491190d15b21268c90d25ff632edf1a950563d)
++$(call add-radio-file-sha1-checked,radio/cpucp.img,e7d982d13c383264856c9adf4dd66aa2043e9413)
++$(call add-radio-file-sha1-checked,radio/cpucp_dtb.img,891bff04eb5bffbb83459bbeded97be990c1f4d9)
++$(call add-radio-file-sha1-checked,radio/devcfg.img,d674138729d9d4bffa4c1eaba68caf08f750f84f)
+ $(call add-radio-file-sha1-checked,radio/dsp.img,72075bb397712d2b7753e2a8654cf8e5c2313602)
+-$(call add-radio-file-sha1-checked,radio/engineering_cdt.img,8da572f4558c2ec2636ae09a3d059fcb11f92ba5)
+-$(call add-radio-file-sha1-checked,radio/featenabler.img,878cfb93887a374eeddf7318ece26a27c0f5220c)
+-$(call add-radio-file-sha1-checked,radio/hyp.img,e15cb22afb5605378f71acf7de64a88014483206)
+-$(call add-radio-file-sha1-checked,radio/imagefv.img,75594a3a91ddc31a4fb26ca09b4eda494f153b59)
+-$(call add-radio-file-sha1-checked,radio/keymaster.img,62eb86c4fbeb69b75fc833f572092e21c10565e4)
+-$(call add-radio-file-sha1-checked,radio/modem.img,52488926e2b571347351881844358c688a83b132)
++$(call add-radio-file-sha1-checked,radio/engineering_cdt.img,0d2636a843b5ca1bb7fa0e4210b338ee2b546d5a)
++$(call add-radio-file-sha1-checked,radio/featenabler.img,157e111eba711360590c7b30c62de583134b62f1)
++$(call add-radio-file-sha1-checked,radio/hyp.img,1750d3234819a3411d1a48bc4810fe0306b7c4db)
++$(call add-radio-file-sha1-checked,radio/imagefv.img,e87a631c9dc92991e0747b7b75865595ce4b1a6a)
++$(call add-radio-file-sha1-checked,radio/keymaster.img,3602eebe151ec11dac688e99cca4ab2343723f32)
++$(call add-radio-file-sha1-checked,radio/modem.img,35598ccfbfd2fdd30f072bd123a56e51eb286fc5)
+ $(call add-radio-file-sha1-checked,radio/oplus_sec.img,2a0a3bc41fa77874e80515aaee0a151fd7ea2756)
+-$(call add-radio-file-sha1-checked,radio/oplusstanvbk.img,c73b2705a359030b39eb0e0c38ac997b79838343)
+-$(call add-radio-file-sha1-checked,radio/qupfw.img,8d2ea08074f756614473401fdc74e7a2896472c8)
+-$(call add-radio-file-sha1-checked,radio/shrm.img,33bc997dd4553826cf7183a45b7a48c99b29b9b6)
++$(call add-radio-file-sha1-checked,radio/oplusstanvbk.img,7453040e558619a7e2cd3f7cb978fa05adabc2c0)
++$(call add-radio-file-sha1-checked,radio/qupfw.img,40f99e7c0b2fa0895fc36abb2077b4d695e9e25a)
++$(call add-radio-file-sha1-checked,radio/shrm.img,b14f3090d281cd0d61f0c59a2923153e3710e19d)
+ $(call add-radio-file-sha1-checked,radio/splash.img,043220957f062a5d43d839bb25966be69446d1f2)
+-$(call add-radio-file-sha1-checked,radio/tz.img,5176c428e4fdb27c44a523d15ce99f9f5c8ed93c)
+-$(call add-radio-file-sha1-checked,radio/uefi.img,12b6868d472b5c958a7bb70fbde7a43e6a4c0e1d)
+-$(call add-radio-file-sha1-checked,radio/uefisecapp.img,6ce79c14efdd3c45ce19cb146d3af4b531dffa29)
+-$(call add-radio-file-sha1-checked,radio/xbl.img,377bfbdfae469a2722957b476154d7a4bb978439)
+-$(call add-radio-file-sha1-checked,radio/xbl_config.img,55676d98f92d98a23f2bc604cd0f27219526e6e6)
+-$(call add-radio-file-sha1-checked,radio/xbl_ramdump.img,d5e81f1c259556e81a048c7322a0d155bbf16917)
++$(call add-radio-file-sha1-checked,radio/tz.img,e93ce7b258a005c7aa4423433709e1786c0a9390)
++$(call add-radio-file-sha1-checked,radio/uefi.img,e928de9c9a7294932ff4b2728c61f542dc6dbf74)
++$(call add-radio-file-sha1-checked,radio/uefisecapp.img,62aba7acaeac5ecd783f6b05249390a9dc1213c5)
++$(call add-radio-file-sha1-checked,radio/xbl.img,dd9912063edd7ced1b893772104f1fb03df19375)
++$(call add-radio-file-sha1-checked,radio/xbl_config.img,127c3e28d4115fb0088c7e1738b4a71413c73047)
++$(call add-radio-file-sha1-checked,radio/xbl_ramdump.img,b4f443a0d0496ee2794345aea587c5c2561c6fd1)
+ 
+ endif
+diff --git a/BoardConfigVendor.mk b/BoardConfigVendor.mk
+index 41191b5..d296654 100644
+--- a/BoardConfigVendor.mk
++++ b/BoardConfigVendor.mk
+@@ -1,5 +1,5 @@
+ #
+-# Automatically generated file. DO NOT MODIFY
++# Android 16 (501) bundled firmware AB_OTA_PARTITIONS
+ #
+ 
+ AB_OTA_PARTITIONS += \
+diff --git a/enzo-vendor.mk b/enzo-vendor.mk
+index 46474ed..c0f4d03 100644
+--- a/enzo-vendor.mk
++++ b/enzo-vendor.mk
+@@ -65,9 +65,6 @@ PRODUCT_COPY_FILES += \
+     vendor/realme/enzo/proprietary/odm/etc/camera/aigc/aigc_models/faceSR_front_qcom.bin:$(TARGET_COPY_OUT_ODM)/etc/camera/aigc/aigc_models/faceSR_front_qcom.bin \
+     vendor/realme/enzo/proprietary/odm/etc/camera/aigc/aigc_models/faceSR_rearmain_qcom.bin:$(TARGET_COPY_OUT_ODM)/etc/camera/aigc/aigc_models/faceSR_rearmain_qcom.bin \
+     vendor/realme/enzo/proprietary/odm/etc/camera/aigc/aigc_models/faceSeg_sm8650.bin:$(TARGET_COPY_OUT_ODM)/etc/camera/aigc/aigc_models/faceSeg_sm8650.bin \
+-    vendor/realme/enzo/proprietary/odm/etc/camera/aigc/aigc_models/gfpgan1024.bin:$(TARGET_COPY_OUT_ODM)/etc/camera/aigc/aigc_models/gfpgan1024.bin \
+-    vendor/realme/enzo/proprietary/odm/etc/camera/aigc/aigc_models/gfpgan1024_sm8650.bin:$(TARGET_COPY_OUT_ODM)/etc/camera/aigc/aigc_models/gfpgan1024_sm8650.bin \
+-    vendor/realme/enzo/proprietary/odm/etc/camera/aigc/aigc_models/gfpgan512.bin:$(TARGET_COPY_OUT_ODM)/etc/camera/aigc/aigc_models/gfpgan512.bin \
+     vendor/realme/enzo/proprietary/odm/etc/camera/aigc/aigc_models/noise200.bin:$(TARGET_COPY_OUT_ODM)/etc/camera/aigc/aigc_models/noise200.bin \
+     vendor/realme/enzo/proprietary/odm/etc/camera/aigc/aigc_models/noise300.bin:$(TARGET_COPY_OUT_ODM)/etc/camera/aigc/aigc_models/noise300.bin \
+     vendor/realme/enzo/proprietary/odm/etc/camera/aigc/libs/libODNN.so:$(TARGET_COPY_OUT_ODM)/etc/camera/aigc/libs/libODNN.so \
+@@ -811,7 +808,6 @@ PRODUCT_COPY_FILES += \
+     vendor/realme/enzo/proprietary/odm/etc/camera/qnn_binary_9052758122668408981.bin:$(TARGET_COPY_OUT_ODM)/etc/camera/qnn_binary_9052758122668408981.bin \
+     vendor/realme/enzo/proprietary/odm/etc/camera/self_ois.ocfg:$(TARGET_COPY_OUT_ODM)/etc/camera/self_ois.ocfg \
+     vendor/realme/enzo/proprietary/odm/etc/camera/selfbokehParam.json:$(TARGET_COPY_OUT_ODM)/etc/camera/selfbokehParam.json \
+-    vendor/realme/enzo/proprietary/odm/etc/camera/selfbokehmodel.bin:$(TARGET_COPY_OUT_ODM)/etc/camera/selfbokehmodel.bin \
+     vendor/realme/enzo/proprietary/odm/etc/camera/settings_fdc.txt:$(TARGET_COPY_OUT_ODM)/etc/camera/settings_fdc.txt \
+     vendor/realme/enzo/proprietary/odm/etc/camera/settings_fdc_lite.txt:$(TARGET_COPY_OUT_ODM)/etc/camera/settings_fdc_lite.txt \
+     vendor/realme/enzo/proprietary/odm/etc/camera/singleblur/personseg.bin:$(TARGET_COPY_OUT_ODM)/etc/camera/singleblur/personseg.bin \
+@@ -1546,8 +1542,6 @@ PRODUCT_PACKAGES += \
+     libQnnHtpPrepare.aiboost \
+     libQnnHtpV75Stub.aiboost \
+     libQnnSystem.aiboost \
+-    libQnnHtpV75Skel.signed.aiframe \
+-    libQnnHtpV75Skel.unsigned.aiframe \
+     libQnnHtp.aiframe \
+     libQnnHtpPrepare.aiframe \
+     libQnnHtpV75Stub.aiframe \
+@@ -1721,6 +1715,8 @@ PRODUCT_PACKAGES += \
+     libcvface_api \
+     libdisplayaidlapis \
+     libdisplaycolorfeature \
++    vendor.oplus.hardware.displaycolorfeature-V1-ndk \
++    vendor.oplus.hardware.displaycolorfeature-V1-ndk_vendor \
+     libdisplayfossfeature_nature \
+     libdolbyclstc \
+     libdpaservice \

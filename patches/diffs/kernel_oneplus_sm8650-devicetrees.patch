@@ -1,0 +1,34 @@
+diff --git a/oplus/Makefile b/oplus/Makefile
+index f18099d..e85a5c7 100644
+--- a/oplus/Makefile
++++ b/oplus/Makefile
+@@ -36,7 +36,11 @@ OPLUS_PINEAPPLE_BOARDS += \
+                           enzo-23607-pineapple-overlay.dtbo
+ endif
+ 
++ifeq ($(CONFIG_OPLUS_DEVICE_DTBS),y)
+ dtb-y += $(OPLUS_PINEAPPLE_BOARDS) $(PINEAPPLE_BASE_DTB) $(PINEAPPLE_APQ_BASE_DTB)
++else
++dtb-y += $(OPLUS_PINEAPPLE_BOARDS)
++endif
+ 
+ always-y	:= $(dtb-y)
+ subdir-y	:= $(dts-dirs)
+diff --git a/oplus/oplus_chg/oplus-chg-23607.dtsi b/oplus/oplus_chg/oplus-chg-23607.dtsi
+index 0bb7b3d..f836c05 100755
+--- a/oplus/oplus_chg/oplus-chg-23607.dtsi
++++ b/oplus/oplus_chg/oplus-chg-23607.dtsi
+@@ -1378,11 +1378,11 @@
+ 		oplus,rx_event-gpio = <&tlmm 182 0x00>;//check
+ 		oplus,rx_con-gpio = <&tlmm 12 0x00>;//check
+ 		oplus,rx_en-gpio = <&pm8550vs_c_gpios 6 0x00>;//vt-sleep check
+-		oplus,mode_sw-test-gpio = <&pm8550vs_g_gpios 5 0x00>;//check
++		oplus,mode_sw-gpio = <&pm8550vs_g_gpios 5 0x00>;//check
+ 		oplus,dcdc_en-gpio = <&pm8550b_gpios 8 0x00>; //vbat_en
+ 		pinctrl-names = "rx_event_default", "rx_con_default",
+ 				"rx_en_sleep", "rx_en_active",
+-				"rx_mode_active", "rx_mode_sleep",
++				"mode_sw_active", "mode_sw_sleep",
+ 				"dcdc_en_active", "dcdc_en_sleep";
+ 		pinctrl-0 = <&rx_event_default>;
+ 		pinctrl-1 = <&rx_con_default>;

@@ -1,0 +1,52 @@
+diff --git a/build/tools/merge_dtbs.py b/build/tools/merge_dtbs.py
+index fc2b26f..66faf4d 100755
+--- a/build/tools/merge_dtbs.py
++++ b/build/tools/merge_dtbs.py
+@@ -467,34 +467,40 @@ class MergedDeviceTree(object):
+ 		for mdt in self.merged_devicetrees:
+ 			yield mdt.save(name, out_dir)
+ 
+-def find_symbol(dtbs, symbol):
+-	for symbols, _, dt in dtbs:
++def find_symbol(dtbs, symbol, requester_dt):
++	for symbols, _, dt, dt_obj in dtbs:
++		if dt == requester_dt.filename:
++			continue
+ 		if symbol in symbols:
+-			return dt
++			inter = requester_dt & dt_obj
++			if inter in requester_dt and inter in dt_obj:
++				return dt
+ 
+ def create_adjacency(dtbs):
+ 	graph = {}
+-	for _, fixups, dt in dtbs:
++	for _, fixups, dt, dt_obj in dtbs:
+ 		graph[dt] = set()
+ 		for fixup in fixups:
+-			graph[dt].add(find_symbol(dtbs, fixup))
++			graph[dt].add(find_symbol(dtbs, fixup, dt_obj))
+ 	return graph
+ 
+ def parse_tech_dt_files(folder):
+ 	dtbs = []
++	dt_map = {}
+ 	for root, dirs, files in os.walk(folder):
+ 		for filename in files:
+ 			if os.path.splitext(filename)[1] in ['.dtbo','.dtb']:
+ 				filepath = os.path.join(root, filename)
+ 				dt = DeviceTree(filepath)
+-				dtbs.append((dt.list_props('/__symbols__'), dt.list_props('/__fixups__'), filepath))
++				dt_map[filepath] = dt
++				dtbs.append((dt.list_props('/__symbols__'), dt.list_props('/__fixups__'), filepath, dt))
+ 	graph = create_adjacency(dtbs)
+ 	ts = graphlib.TopologicalSorter(graph)
+ 	order = list(ts.static_order())
+ 	devicetrees = []
+ 	for dt in order:
+ 		if dt: # Check the value is 'None'
+-			devicetrees.append(DeviceTree(dt))
++			devicetrees.append(dt_map[dt])
+ 	return devicetrees
+ 
+ def parse_dt_files(dt_folder):

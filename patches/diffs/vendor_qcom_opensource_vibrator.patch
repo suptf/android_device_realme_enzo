@@ -1,0 +1,15 @@
+diff --git a/aidl/Vibrator.cpp b/aidl/Vibrator.cpp
+index b98ba5a..0586206 100644
+--- a/aidl/Vibrator.cpp
++++ b/aidl/Vibrator.cpp
+@@ -57,8 +57,8 @@ namespace hardware {
+ namespace vibrator {
+ 
+ #define STRONG_MAGNITUDE        0x7fff
+-#define MEDIUM_MAGNITUDE        0x5fff
+-#define LIGHT_MAGNITUDE         0x3fff
++#define MEDIUM_MAGNITUDE        0x6fff
++#define LIGHT_MAGNITUDE         0x57ff
+ #define INVALID_VALUE           -1
+ #define CUSTOM_DATA_LEN         3
+ #define NAME_BUF_SIZE           32

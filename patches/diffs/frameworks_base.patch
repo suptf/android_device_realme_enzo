@@ -1,0 +1,103 @@
+diff --git a/services/core/java/com/android/server/pocket/PocketService.java b/services/core/java/com/android/server/pocket/PocketService.java
+index 5cfa5cf46..1e475cdb6 100644
+--- a/services/core/java/com/android/server/pocket/PocketService.java
++++ b/services/core/java/com/android/server/pocket/PocketService.java
+@@ -16,7 +16,11 @@
+ package com.android.server.pocket;
+ 
+ import android.Manifest;
++import android.app.KeyguardManager;
++import android.content.BroadcastReceiver;
+ import android.content.Context;
++import android.content.Intent;
++import android.content.IntentFilter;
+ import android.content.pm.PackageManager;
+ import android.database.ContentObserver;
+ import android.hardware.Sensor;
+@@ -138,6 +142,7 @@ public class PocketService extends SystemService implements IBinder.DeathRecipie
+     private PocketHandler mHandler;
+     private PocketObserver mObserver;
+     private SensorManager mSensorManager;
++    private KeyguardManager mKeyguardManager;
+ 
+     // proximity
+     private int mProximityState = PROXIMITY_UNKNOWN;
+@@ -171,6 +176,7 @@ public class PocketService extends SystemService implements IBinder.DeathRecipie
+         handlerThread.start();
+         mHandler = new PocketHandler(handlerThread.getLooper());
+         mSensorManager = (SensorManager) mContext.getSystemService(Context.SENSOR_SERVICE);
++        mKeyguardManager = mContext.getSystemService(KeyguardManager.class);
+         mVendorPocketSensor = mContext.getResources().getString(
+                         com.android.internal.R.string.config_pocketJudgeVendorSensorName);
+         mProximitySensor = mSensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY);
+@@ -456,6 +462,19 @@ public class PocketService extends SystemService implements IBinder.DeathRecipie
+         public void onAccuracyChanged(Sensor sensor, int i) { }
+     };
+ 
++    private boolean isKeyguardLocked() {
++        return mKeyguardManager != null && mKeyguardManager.isKeyguardLocked();
++    }
++
++    private final BroadcastReceiver mUserPresentReceiver = new BroadcastReceiver() {
++        @Override
++        public void onReceive(Context context, Intent intent) {
++            if (Intent.ACTION_USER_PRESENT.equals(intent.getAction())) {
++                mHandler.post(() -> update());
++            }
++        }
++    };
++
+     private boolean isDeviceInPocket() {
+         if (!mSupportedByDevice){
+             return false;
+@@ -465,11 +484,8 @@ public class PocketService extends SystemService implements IBinder.DeathRecipie
+             return mVendorSensorState == VENDOR_SENSOR_IN_POCKET;
+         }
+ 
+-        if (mLightState != LIGHT_UNKNOWN) {
+-            return mProximityState == PROXIMITY_POSITIVE
+-                    && mLightState == LIGHT_POCKET;
+-        }
+-        return mProximityState == PROXIMITY_POSITIVE;
++        return mProximityState == PROXIMITY_POSITIVE
++                && (mLightState == LIGHT_UNKNOWN || mLightState == LIGHT_POCKET);
+     }
+ 
+     private void setEnabled(boolean enabled) {
+@@ -487,7 +503,7 @@ public class PocketService extends SystemService implements IBinder.DeathRecipie
+         if (!mSupportedByDevice){
+             return;
+         }
+-        if (!mEnabled || mInteractive) {
++        if (!mEnabled || (mInteractive && !isKeyguardLocked())) {
+             if (mEnabled && isDeviceInPocket()) {
+                 // if device is judged to be in pocket while switching
+                 // to interactive state, we need to keep monitoring.
+@@ -630,6 +646,9 @@ public class PocketService extends SystemService implements IBinder.DeathRecipie
+         }
+         mSystemReady = true;
+ 
++        IntentFilter filter = new IntentFilter(Intent.ACTION_USER_PRESENT);
++        mContext.registerReceiver(mUserPresentReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
++
+         if (mPending) {
+             final Message msg = new Message();
+             msg.what = PocketHandler.MSG_INTERACTIVE_CHANGED;
+@@ -699,7 +718,7 @@ public class PocketService extends SystemService implements IBinder.DeathRecipie
+             // should prevent external processes to register while interactive,
+             // while they are allowed to stop listening in any case as for example
+             // coming pocket lock will need to.
+-            if (!mInteractive) {
++            if (!mInteractive || isKeyguardLocked()) {
+                 registerSensorListeners();
+             }
+         } else {
+@@ -868,7 +887,7 @@ public class PocketService extends SystemService implements IBinder.DeathRecipie
+ 
+     private void dispatchCallbacks() {
+         final boolean isDeviceInPocket = isDeviceInPocket();
+-        if (mInteractive) {
++        if (mInteractive && !isKeyguardLocked()) {
+             if (!isDeviceInPocket) {
+                 mHandler.sendEmptyMessageDelayed(PocketHandler.MSG_UNREGISTER_TIMEOUT, 5000 /* ms */);
+             } else {

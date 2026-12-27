@@ -1,0 +1,51 @@
+diff --git a/proprietary/vendor/bin/vendor_modprobe.sh b/proprietary/vendor/bin/vendor_modprobe.sh
+index afff1cb..c397822 100755
+--- a/proprietary/vendor/bin/vendor_modprobe.sh
++++ b/proprietary/vendor/bin/vendor_modprobe.sh
+@@ -75,13 +75,11 @@ do
+ 	if ! ${MODPROBE} -b -s -d ${dir} -a ${first_module} > /dev/null ; then
+ 		continue
+ 	fi
+-	# load modules individually in case one of them fails to init
++	# load modules individually and serially so probes settle before modules.ready
+ 	for module in ${other_modules}; do
+-		( ${MODPROBE} -b -d ${dir} -a ${module} > /dev/null ) &
++		${MODPROBE} -b -d ${dir} -a ${module} > /dev/null
+ 	done
+ 
+-	wait
+-
+ 	setprop vendor.all.modules.ready 1
+ 	exit 0
+ done
+diff --git a/sm8650-common-vendor.mk b/sm8650-common-vendor.mk
+index 5426e09..b9c8b91 100644
+--- a/sm8650-common-vendor.mk
++++ b/sm8650-common-vendor.mk
+@@ -22,26 +22,6 @@ PRODUCT_COPY_FILES += \
+     vendor/oneplus/sm8650-common/proprietary/odm/etc/init/vendor.oplus.hardware.charger-V11-service.rc:$(TARGET_COPY_OUT_ODM)/etc/init/vendor.oplus.hardware.charger-V11-service.rc \
+     vendor/oneplus/sm8650-common/proprietary/odm/etc/izat.conf:$(TARGET_COPY_OUT_ODM)/etc/izat.conf \
+     vendor/oneplus/sm8650-common/proprietary/odm/etc/sap.conf:$(TARGET_COPY_OUT_ODM)/etc/sap.conf \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_gx.b00:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_gx.b00 \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_gx.b01:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_gx.b01 \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_gx.b02:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_gx.b02 \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_gx.b03:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_gx.b03 \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_gx.b04:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_gx.b04 \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_gx.b05:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_gx.b05 \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_gx.b06:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_gx.b06 \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_gx.b07:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_gx.b07 \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_gx.b08:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_gx.b08 \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_gx.mdt:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_gx.mdt \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_spi.b00:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_spi.b00 \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_spi.b01:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_spi.b01 \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_spi.b02:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_spi.b02 \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_spi.b03:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_spi.b03 \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_spi.b04:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_spi.b04 \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_spi.b05:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_spi.b05 \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_spi.b06:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_spi.b06 \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_spi.b07:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_spi.b07 \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_spi.b08:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_spi.b08 \
+-    vendor/oneplus/sm8650-common/proprietary/odm/vendor/firmware/uff_spi.mdt:$(TARGET_COPY_OUT_ODM)/vendor/firmware/uff_spi.mdt \
+     vendor/oneplus/sm8650-common/proprietary/product/etc/permissions/UimGba.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/UimGba.xml \
+     vendor/oneplus/sm8650-common/proprietary/product/etc/permissions/UimGbaManager.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/UimGbaManager.xml \
+     vendor/oneplus/sm8650-common/proprietary/product/etc/permissions/UimService.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/UimService.xml \

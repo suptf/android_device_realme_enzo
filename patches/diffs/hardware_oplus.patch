@@ -1,0 +1,41 @@
+diff --git a/sepolicy/qti/private/property_contexts b/sepolicy/qti/private/property_contexts
+index fbef5a7..cca7f68 100644
+--- a/sepolicy/qti/private/property_contexts
++++ b/sepolicy/qti/private/property_contexts
+@@ -81,3 +81,6 @@ ro.build.release_type            u:object_r:exported_system_prop:s0
+ ro.oplusupgrade.alpha.version    u:object_r:exported_system_prop:s0
+ ro.separate.soft                 u:object_r:system_oplus_project_prop:s0
+ ro.version.confidential          u:object_r:exported_system_prop:s0
++
++# LTPO
++sys.surface_flinger.idle_timer_disabled    u:object_r:surfaceflinger_idle_timer_prop:s0 exact bool
+diff --git a/sepolicy/qti/private/surfaceflinger.te b/sepolicy/qti/private/surfaceflinger.te
+index 3b80be9..e14e25a 100644
+--- a/sepolicy/qti/private/surfaceflinger.te
++++ b/sepolicy/qti/private/surfaceflinger.te
+@@ -1 +1,2 @@
+ binder_call(surfaceflinger, horae)
++get_prop(surfaceflinger, surfaceflinger_idle_timer_prop)
+diff --git a/sepolicy/qti/public/property.te b/sepolicy/qti/public/property.te
+index 7fd8fa9..373d777 100644
+--- a/sepolicy/qti/public/property.te
++++ b/sepolicy/qti/public/property.te
+@@ -15,3 +15,6 @@ system_public_prop(system_oplus_touch_prop)
+ 
+ # Version
+ system_vendor_config_prop(system_oplus_project_prop)
++
++# LTPO
++system_public_prop(surfaceflinger_idle_timer_prop)
+diff --git a/sepolicy/qti/vendor/system_app.te b/sepolicy/qti/vendor/system_app.te
+index ef22d4a..2eebb1a 100644
+--- a/sepolicy/qti/vendor/system_app.te
++++ b/sepolicy/qti/vendor/system_app.te
+@@ -4,3 +4,7 @@ allow system_app sysfs_kprofiles:file rw_file_perms;
+ # Allow passthrough charge interface to be adjusted by a system app
+ allow system_app vendor_sysfs_usb_supply:dir r_dir_perms;
+ allow system_app vendor_sysfs_usb_supply:file rw_file_perms;
++
++# Allow OplusLtpo (system_app) to control /sys/kernel/oplus_display/{adfr_config,min_fps}
++allow system_app vendor_sysfs_graphics:dir r_dir_perms;
++allow system_app vendor_sysfs_graphics:file rw_file_perms;

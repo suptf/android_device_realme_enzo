@@ -1,0 +1,107 @@
+diff --git a/scripts/sign-file.c b/scripts/sign-file.c
+index 740e82563..44cb58b1f 100644
+--- a/scripts/sign-file.c
++++ b/scripts/sign-file.c
+@@ -24,7 +24,12 @@
+ #include <arpa/inet.h>
+ #include <openssl/opensslv.h>
+ #include <openssl/bio.h>
++#ifdef OPENSSL_IS_BORINGSSL
++#define USE_PKCS7
++#include <openssl/pkcs7.h>
++#else
+ #include <openssl/cms.h>
++#endif
+ #include <openssl/evp.h>
+ #include <openssl/pem.h>
+ #include <openssl/err.h>
+@@ -77,7 +82,7 @@ static void display_openssl_errors(int l)
+ 	}
+ }
+ 
+-#ifndef OPENSSL_NO_ENGINE
++#if !defined(OPENSSL_NO_ENGINE) && !defined(OPENSSL_IS_BORINGSSL)
+ static void drain_openssl_errors(void)
+ {
+ 	const char *file;
+@@ -124,7 +129,7 @@ static EVP_PKEY *read_private_key(const char *private_key_name)
+ 	EVP_PKEY *private_key;
+ 	BIO *b;
+ 
+-#ifndef OPENSSL_NO_ENGINE
++#if !defined(OPENSSL_NO_ENGINE) && !defined(OPENSSL_IS_BORINGSSL)
+ 	if (!strncmp(private_key_name, "pkcs11:", 7)) {
+ 		ENGINE *e;
+ 
+@@ -207,8 +212,12 @@ int main(int argc, char **argv)
+ 	unsigned long module_size, sig_size;
+ 	const EVP_MD *digest_algo;
+ 	EVP_PKEY *private_key;
++#ifdef USE_PKCS7
++	PKCS7 *pkcs7 = NULL;
++#else
+ 	CMS_ContentInfo *cms = NULL;
+ 	unsigned int use_keyid = 0;
++#endif
+ 	X509 *x509;
+ 	BIO *bd, *bm;
+ 	int opt, n;
+@@ -224,7 +233,11 @@ int main(int argc, char **argv)
+ 		case 's': raw_sig = true; break;
+ 		case 'p': save_sig = true; break;
+ 		case 'd': sign_only = true; save_sig = true; break;
++#ifndef USE_PKCS7
+ 		case 'k': use_keyid = CMS_USE_KEYID; break;
++#else
++		case 'k': break;
++#endif
+ 		case -1: break;
+ 		default: format();
+ 		}
+@@ -270,6 +283,12 @@ int main(int argc, char **argv)
+ 		digest_algo = EVP_get_digestbyname(hash_algo);
+ 		ERR(!digest_algo, "EVP_get_digestbyname");
+ 
++#ifdef USE_PKCS7
++		pkcs7 = PKCS7_sign(x509, private_key, NULL, bm,
++				   PKCS7_NOCERTS | PKCS7_BINARY |
++				   PKCS7_DETACHED | PKCS7_NOATTR);
++		ERR(!pkcs7, "PKCS7_sign");
++#else
+ 		/* Load the signature message from the digest buffer. */
+ 		cms = CMS_sign(NULL, NULL, NULL, NULL,
+ 			       CMS_NOCERTS | CMS_PARTIAL | CMS_BINARY |
+@@ -283,6 +302,7 @@ int main(int argc, char **argv)
+ 		    "CMS_add1_signer");
+ 		ERR(CMS_final(cms, bm, NULL, CMS_NOCERTS | CMS_BINARY) != 1,
+ 		    "CMS_final");
++#endif
+ 
+ 		if (save_sig) {
+ 			char *sig_file_name;
+@@ -292,8 +312,13 @@ int main(int argc, char **argv)
+ 			    "asprintf");
+ 			b = BIO_new_file(sig_file_name, "wb");
+ 			ERR(!b, "%s", sig_file_name);
++#ifdef USE_PKCS7
++			ERR(i2d_PKCS7_bio(b, pkcs7) != 1,
++			    "%s", sig_file_name);
++#else
+ 			ERR(i2d_CMS_bio_stream(b, cms, NULL, 0) != 1,
+ 			    "%s", sig_file_name);
++#endif
+ 			BIO_free(b);
+ 		}
+ 
+@@ -320,7 +345,11 @@ int main(int argc, char **argv)
+ 	module_size = BIO_number_written(bd);
+ 
+ 	if (!raw_sig) {
++#ifdef USE_PKCS7
++		ERR(i2d_PKCS7_bio(bd, pkcs7) != 1, "%s", dest_name);
++#else
+ 		ERR(i2d_CMS_bio_stream(bd, cms, NULL, 0) != 1, "%s", dest_name);
++#endif
+ 	} else {
+ 		BIO *b;
+ 

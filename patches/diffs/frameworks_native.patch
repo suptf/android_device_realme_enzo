@@ -1,0 +1,238 @@
+diff --git a/services/surfaceflinger/Android.bp b/services/surfaceflinger/Android.bp
+index cd69612..aa17f38 100644
+--- a/services/surfaceflinger/Android.bp
++++ b/services/surfaceflinger/Android.bp
+@@ -261,6 +261,7 @@ filegroup {
+         "LayerProtoHelper.cpp",
+         "LayerVector.cpp",
+         "RefreshRateOverlay.cpp",
++        "RefreshRateOverlayNode.cpp",
+         "RegionSamplingThread.cpp",
+         "Scheduler/EventThread.cpp",
+         "Scheduler/FrameRateOverrideMappings.cpp",
+diff --git a/services/surfaceflinger/DisplayDevice.cpp b/services/surfaceflinger/DisplayDevice.cpp
+index 236322c..16a49b6 100644
+--- a/services/surfaceflinger/DisplayDevice.cpp
++++ b/services/surfaceflinger/DisplayDevice.cpp
+@@ -412,7 +412,7 @@ void DisplayDevice::updateHdrSdrRatioOverlayRatio(float currentHdrSdrRatio) {
+ 
+ void DisplayDevice::enableRefreshRateOverlay(bool enable, bool setByHwc, Fps refreshRate,
+                                              Fps renderFps, bool showSpinner, bool showRenderRate,
+-                                             bool showInMiddle) {
++                                             bool showInMiddle, bool setByNode) {
+     if (!enable) {
+         ALOGD("Disabling RefreshRateOverlay");
+         mRefreshRateOverlay.reset();
+@@ -437,12 +437,16 @@ void DisplayDevice::enableRefreshRateOverlay(bool enable, bool setByHwc, Fps ref
+         features |= RefreshRateOverlay::Features::SetByHwc;
+     }
+ 
++    if (setByNode) {
++        features |= RefreshRateOverlay::Features::SetByNode;
++    }
++
+     const auto fpsRange = mRefreshRateSelector->getSupportedRefreshRateRange();
+     mRefreshRateOverlay = RefreshRateOverlay::create(fpsRange, features);
+     if (mRefreshRateOverlay) {
+         mRefreshRateOverlay->setLayerStack(getLayerStack());
+         mRefreshRateOverlay->setViewport(getSize());
+-        updateRefreshRateOverlayRate(refreshRate, renderFps, setByHwc);
++        updateRefreshRateOverlayRate(refreshRate, renderFps, setByHwc || setByNode);
+     }
+ }
+ 
+diff --git a/services/surfaceflinger/DisplayDevice.h b/services/surfaceflinger/DisplayDevice.h
+index d25bb6a..c807d49 100644
+--- a/services/surfaceflinger/DisplayDevice.h
++++ b/services/surfaceflinger/DisplayDevice.h
+@@ -219,7 +219,8 @@ public:
+     // Enables an overlay to be displayed with the current refresh rate
+     // TODO(b/241285876): Move overlay to DisplayModeController.
+     void enableRefreshRateOverlay(bool enable, bool setByHwc, Fps refreshRate, Fps renderFps,
+-                                  bool showSpinner, bool showRenderRate, bool showInMiddle)
++                                  bool showSpinner, bool showRenderRate, bool showInMiddle,
++                                  bool setByNode = false)
+             REQUIRES(kMainThreadContext);
+     void updateRefreshRateOverlayRate(Fps refreshRate, Fps renderFps, bool setByHwc = false);
+     bool isRefreshRateOverlayEnabled() const { return mRefreshRateOverlay != nullptr; }
+diff --git a/services/surfaceflinger/RefreshRateOverlay.cpp b/services/surfaceflinger/RefreshRateOverlay.cpp
+index cc3a821..95dd489 100644
+--- a/services/surfaceflinger/RefreshRateOverlay.cpp
++++ b/services/surfaceflinger/RefreshRateOverlay.cpp
+@@ -213,15 +213,15 @@ auto RefreshRateOverlay::getOrCreateBuffers(Fps refreshRate, Fps renderFps, bool
+ 
+     createTransaction().setTransform(mSurfaceControl->get(), transform).apply();
+ 
+-    BufferCache::const_iterator it = mBufferCache.find(
+-            {refreshRate.getIntValue(), renderFps.getIntValue(), transformHint, idle});
++    const int maxFps = mFpsRange.max.getIntValue();
++    // Clamp to supported refresh rate range: the current refresh rate may be outside of this
++    // range if the display has changed its set of supported refresh rates.
++    const int refreshIntFps = std::clamp(refreshRate.getIntValue(), 0, maxFps);
++    const int renderIntFps = renderFps.getIntValue();
++
++    BufferCache::const_iterator it =
++            mBufferCache.find({refreshIntFps, renderIntFps, transformHint, idle});
+     if (it == mBufferCache.end()) {
+-        const int maxFps = mFpsRange.max.getIntValue();
+-
+-        // Clamp to supported refresh rate range: the current refresh rate may be outside of this
+-        // range if the display has changed its set of supported refresh rates.
+-        const int refreshIntFps = std::clamp(refreshRate.getIntValue(), 0, maxFps);
+-        const int renderIntFps = renderFps.getIntValue();
+         const float fpsScale = static_cast<float>(refreshIntFps) / maxFps;
+ 
+         constexpr SkColor kMinFpsColor = SK_ColorRED;
+@@ -310,7 +310,7 @@ SurfaceComposerClient::Transaction RefreshRateOverlay::createTransaction() const
+     const sp<SurfaceControl>& surface = mSurfaceControl->get();
+ 
+     SurfaceComposerClient::Transaction transaction;
+-    if (isSetByHwc()) {
++    if (mFeatures.test(Features::SetByHwc)) {
+         transaction.setFlags(surface, layer_state_t::eLayerIsRefreshRateIndicator,
+                              layer_state_t::eLayerIsRefreshRateIndicator);
+         // Disable overlay layer caching when refresh rate is updated by the HWC.
+diff --git a/services/surfaceflinger/RefreshRateOverlay.h b/services/surfaceflinger/RefreshRateOverlay.h
+index 8da721b..4e12a11 100644
+--- a/services/surfaceflinger/RefreshRateOverlay.h
++++ b/services/surfaceflinger/RefreshRateOverlay.h
+@@ -47,6 +47,7 @@ public:
+         RenderRate = 1 << 1,
+         ShowInMiddle = 1 << 2,
+         SetByHwc = 1 << 3,
++        SetByNode = 1 << 4,
+     };
+ 
+     static std::unique_ptr<RefreshRateOverlay> create(FpsRange, ftl::Flags<Features>);
+@@ -58,7 +59,10 @@ public:
+     void changeRefreshRate(Fps, Fps);
+     void changeRenderRate(Fps);
+     void animate();
+-    bool isSetByHwc() const { return mFeatures.test(RefreshRateOverlay::Features::SetByHwc); }
++    bool isSetByHwc() const {
++        return mFeatures.test(RefreshRateOverlay::Features::SetByHwc) ||
++                mFeatures.test(RefreshRateOverlay::Features::SetByNode);
++    }
+     void onVrrIdle(bool idle);
+ 
+     RefreshRateOverlay(ConstructorTag, FpsRange, ftl::Flags<Features>);
+diff --git a/services/surfaceflinger/Scheduler/Scheduler.cpp b/services/surfaceflinger/Scheduler/Scheduler.cpp
+index 0934311..d8901cf 100644
+--- a/services/surfaceflinger/Scheduler/Scheduler.cpp
++++ b/services/surfaceflinger/Scheduler/Scheduler.cpp
+@@ -1204,6 +1204,10 @@ void Scheduler::kernelIdleTimerCallback(PhysicalDisplayId displayId, TimerState
+ }
+ 
+ void Scheduler::idleTimerCallback(PhysicalDisplayId displayId, TimerState state) {
++    if (state == TimerState::Expired &&
++        base::GetBoolProperty("sys.surface_flinger.idle_timer_disabled", false)) {
++        state = TimerState::Reset;
++    }
+     applyPolicy(&Policy::idleTimers, state, displayId);
+     SFTRACE_INT("ExpiredIdleTimer", static_cast<int>(state));
+ }
+diff --git a/services/surfaceflinger/SurfaceFlinger.cpp b/services/surfaceflinger/SurfaceFlinger.cpp
+index b8600a1..8a7b701 100644
+--- a/services/surfaceflinger/SurfaceFlinger.cpp
++++ b/services/surfaceflinger/SurfaceFlinger.cpp
+@@ -601,7 +601,9 @@ LatchUnsignaledConfig SurfaceFlinger::getLatchUnsignaledConfig() {
+     return LatchUnsignaledConfig::Disabled;
+ }
+ 
+-SurfaceFlinger::~SurfaceFlinger() = default;
++SurfaceFlinger::~SurfaceFlinger() {
++    mRefreshRateOverlayNode.reset();
++}
+ 
+ void SurfaceFlinger::binderDied(const wp<IBinder>&) {
+     // the window manager died on us. prepare its eulogy.
+@@ -8906,22 +8908,35 @@ status_t SurfaceFlinger::setSmallAreaDetectionThreshold(int32_t appId, float thr
+ 
+ void SurfaceFlinger::enableRefreshRateOverlay(bool enable) {
+     bool setByHwc = getHwComposer().hasCapability(Capability::REFRESH_RATE_CHANGED_CALLBACK_DEBUG);
++    if (mRefreshRateOverlayNode) {
++        mRefreshRateOverlayNode->stop();
++    }
++    bool setByNode = false;
++    if (enable && !setByHwc) {
++        if (!mRefreshRateOverlayNode) {
++            mRefreshRateOverlayNode = RefreshRateOverlayNode::create();
++        }
++        setByNode = mRefreshRateOverlayNode != nullptr;
++    }
++
+     for (const auto& [displayId, physical] : mPhysicalDisplays) {
+         if (physical.snapshot().connectionType() == ui::DisplayConnectionType::Internal ||
+             FlagManager::getInstance().refresh_rate_overlay_on_external_display()) {
+             if (const auto display = getDisplayDeviceLocked(displayId)) {
+-                const auto enableOverlay = [&](bool setByHwc) FTL_FAKE_GUARD(kMainThreadContext) {
++                const bool nodeDriven = setByNode && displayId == mFrontInternalDisplayId.load();
++                const auto enableOverlay = [&](bool byHwc, bool byNode)
++                                                   FTL_FAKE_GUARD(kMainThreadContext) {
+                     const auto activeMode = mDisplayModeController.getActiveMode(displayId);
+                     const Fps refreshRate = activeMode.modePtr->getVsyncRate();
+                     const Fps renderFps = activeMode.fps;
+ 
+-                    display->enableRefreshRateOverlay(enable, setByHwc, refreshRate, renderFps,
++                    display->enableRefreshRateOverlay(enable, byHwc, refreshRate, renderFps,
+                                                       mRefreshRateOverlaySpinner,
+                                                       mRefreshRateOverlayRenderRate,
+-                                                      mRefreshRateOverlayShowInMiddle);
++                                                      mRefreshRateOverlayShowInMiddle, byNode);
+                 };
+ 
+-                enableOverlay(setByHwc);
++                enableOverlay(setByHwc, nodeDriven);
+                 if (setByHwc) {
+                     const auto status =
+                             getHwComposer().setRefreshRateChangedCallbackDebugEnabled(displayId,
+@@ -8929,12 +8944,28 @@ void SurfaceFlinger::enableRefreshRateOverlay(bool enable) {
+                     if (status != NO_ERROR) {
+                         ALOGE("Error %s refresh rate changed callback debug",
+                               enable ? "enabling" : "disabling");
+-                        enableOverlay(/*setByHwc*/ false);
++                        enableOverlay(/*byHwc*/ false, /*byNode*/ false);
+                     }
+                 }
+             }
+         }
+     }
++
++    if (setByNode) {
++        mRefreshRateOverlayNode->start([this](Fps refreshRate) {
++            static_cast<void>(mScheduler->schedule(
++                    [=, this]() FTL_FAKE_GUARD(mStateLock) FTL_FAKE_GUARD(kMainThreadContext) {
++                        const auto displayId = mFrontInternalDisplayId.load();
++                        if (const auto display = getDisplayDeviceLocked(displayId)) {
++                            const auto activeMode =
++                                    mDisplayModeController.getActiveMode(displayId);
++                            constexpr bool kSetByHwc = true;
++                            display->updateRefreshRateOverlayRate(refreshRate, activeMode.fps,
++                                                                  kSetByHwc);
++                        }
++                    }));
++        });
++    }
+ }
+ 
+ void SurfaceFlinger::enableHdrSdrRatioOverlay(bool enable) {
+diff --git a/services/surfaceflinger/SurfaceFlinger.h b/services/surfaceflinger/SurfaceFlinger.h
+index 36aae8c..f034d34 100644
+--- a/services/surfaceflinger/SurfaceFlinger.h
++++ b/services/surfaceflinger/SurfaceFlinger.h
+@@ -78,6 +78,7 @@
+ #include "DisplayDevice.h"
+ #include "DisplayHardware/HWC2.h"
+ #include "DisplayHardware/HWComposer.h"
++#include "RefreshRateOverlayNode.h"
+ #include "DisplayIdGenerator.h"
+ #include "Effects/Daltonizer.h"
+ #include "FrontEnd/Caching/MergeableHierarchyManager.h"
+@@ -717,6 +718,7 @@ private:
+     bool mRefreshRateOverlayRenderRate = false;
+     // Show render rate overlay offseted to the middle of the screen (e.g. for circular displays)
+     bool mRefreshRateOverlayShowInMiddle = false;
++    std::unique_ptr<RefreshRateOverlayNode> mRefreshRateOverlayNode;
+     // Show hdr sdr ratio overlay
+     bool mHdrSdrRatioOverlay = false;
+ 

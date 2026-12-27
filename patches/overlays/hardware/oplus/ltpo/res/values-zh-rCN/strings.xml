@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <!-- LTPO -->
+    <string name="ltpo_title">LTPO 设置</string>
+    <string name="ltpo_enabled_title">启用 LTPO 硬件自适应刷新率</string>
+    <string name="ltpo_enabled_summary">启用设备专属自适应静置降频与帧率调节以提升能效</string>
+    <string name="ltpo_keywords">ltpo, adfr, 自适应, 刷新率, 帧率, 省电</string>
+    <string name="ltpo_error">切换 LTPO 状态失败</string>
+    <string name="display_settings_title">显示</string>
+
+    <!-- Per-app refresh rate -->
+    <string name="per_app_refresh_rate_title">应用刷新率</string>
+    <string name="per_app_refresh_rate_summary">为单个应用设置最高刷新率上限</string>
+    <string name="per_app_refresh_rate_search_hint">搜索应用名称或包名</string>
+    <string name="per_app_refresh_rate_show_system">显示系统应用</string>
+    <string name="per_app_refresh_rate_default">跟随全局</string>
+    <string name="per_app_refresh_rate_hz"><xliff:g id="rate" example="120">%d</xliff:g> Hz</string>
+    <string name="per_app_refresh_rate_empty">没有匹配的应用</string>
+    <string name="per_app_refresh_rate_reset_title">重置全部</string>
+    <string name="per_app_refresh_rate_reset_message">确定将所有应用恢复为跟随全局刷新率吗？</string>
+</resources>
